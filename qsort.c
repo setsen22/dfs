@@ -15,7 +15,17 @@ static int init_seed = 0;  // Random seed 1 удаа эхлүүлнэ
 */
 static void insertion_sort(int a[], int lo, int hi)
 {
-        /* Оруулан эрэмбэлэх аргыг хэрэгжүүл */
+ for (int i = lo + 1; i <= hi; i++) {
+        int x = a[i];
+        int j = i - 1;
+
+        while (j >= lo && a[j] < x) {
+            a[j + 1] = a[j];
+            j--;
+        }
+
+        a[j + 1] = x;
+    }        /* Оруулан эрэмбэлэх аргыг хэрэгжүүл */
 }
 
 /*
@@ -54,7 +64,38 @@ static void random_shuffle(int a[], int lo, int hi)
 */
 static void _single_pivot_qsort(int a[], int lo, int hi)
 {
-        /* Энд quicksort хэрэгжүүл */
+ while (lo < hi) {
+        if (hi - lo + 1 <= CUTOFF) {
+            insertion_sort(a, lo, hi);
+            return;
+        }
+
+        int pivot = a[lo];
+        int lt = lo;
+        int i = lo + 1;
+        int gt = hi;
+
+        while (i <= gt) {
+            if (a[i] > pivot) {
+                lt++;
+                swap(&a[lt], &a[i]);
+                i++;
+            } else if (a[i] < pivot) {
+                swap(&a[i], &a[gt]);
+                gt--;
+            } else {
+                i++;
+            }
+        }
+
+        if (lt - lo < hi - gt) {
+            _single_pivot_qsort(a, lo, lt - 1);
+            lo = gt + 1;
+        } else {
+            _single_pivot_qsort(a, gt + 1, hi);
+            hi = lt - 1;
+        }
+    }        /* Энд quicksort хэрэгжүүл */
 }
 
 /*
@@ -72,7 +113,7 @@ void single_pivot_qsort(int a[], int lo, int hi)
 */
 static void _dual_pivot_qsort(int a[], int lo, int hi)
 {
-        /*
+     _single_pivot_qsort(a, lo, hi);        /*
           Энд dual-pivot quicksort хэрэгжүүл
         */
 	
